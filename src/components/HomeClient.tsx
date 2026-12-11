@@ -4,15 +4,15 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Sparkles,
   Flame,
   ShieldCheck,
   Truck,
   CheckCircle2,
-  Instagram,
-  Eye,
-  Send,
   Zap,
+  Phone,
+  Mail,
+  MapPin,
+  Send,
 } from 'lucide-react';
 import { Product, Category } from '@/lib/types';
 import ProductCard from '@/components/ProductCard';
@@ -27,9 +27,12 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
   const [selectedQuickViewProduct, setSelectedQuickViewProduct] = useState<Product | null>(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactSubmitted, setContactSubmitted] = useState(false);
 
   const newDrops = initialProducts.filter((p) => p.isNewDrop).slice(0, 4);
-  const bestSellers = initialProducts.filter((p) => p.isBestSeller).slice(0, 4);
   const allProducts = initialProducts.slice(0, 8);
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
@@ -37,6 +40,16 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
     if (newsletterEmail.trim()) {
       setNewsletterSubscribed(true);
       setNewsletterEmail('');
+    }
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (contactName.trim() && contactMessage.trim()) {
+      setContactSubmitted(true);
+      setContactName('');
+      setContactPhone('');
+      setContactMessage('');
     }
   };
 
@@ -70,30 +83,18 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
           </h1>
 
           {/* Brand Tagline */}
-          <p className="text-xl sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-200 to-neutral-400 tracking-wider uppercase mb-6">
+          <p className="text-xl sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-200 to-neutral-400 tracking-wider uppercase mb-8">
             DEFINE YOUR STYLE
-          </p>
-
-          {/* Subtext */}
-          <p className="max-w-xl mx-auto text-neutral-300 text-sm sm:text-base leading-relaxed mb-8 font-light">
-            Engineered heavyweight Egyptian combed cotton meets modern minimalist silhouette. One unified collection curated for ages 13–25.
           </p>
 
           {/* Hero CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              href="/shop"
+              href="/shop?filter=new"
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-sm tracking-wider uppercase transition-all shadow-2xl flex items-center justify-center gap-2 group"
             >
-              <span>SHOP NOW</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
-            <Link
-              href="/shop?filter=new"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-neutral-900/80 hover:bg-neutral-800 text-white border border-white/20 font-bold text-sm tracking-wider uppercase backdrop-blur-md transition-all flex items-center justify-center gap-2"
-            >
               <span>VIEW NEW DROPS</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
@@ -165,7 +166,7 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
 
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <Link
-              href="/shop"
+              href="/shop?filter=new"
               className="px-8 py-4 bg-white hover:bg-neutral-200 text-black font-extrabold text-sm rounded-xl tracking-wider uppercase transition-all shadow-xl"
             >
               CLAIM YOUR DISCOUNT
@@ -174,39 +175,7 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
         </div>
       </section>
 
-      {/* 4. BEST SELLERS SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-500 uppercase tracking-widest mb-1">
-              <Sparkles className="w-4 h-4" />
-              <span>Most Wanted Across Egypt</span>
-            </div>
-            <h2 className="font-stencil text-3xl sm:text-4xl text-white tracking-tight">
-              BEST SELLERS
-            </h2>
-          </div>
-          <Link
-            href="/shop?filter=bestseller"
-            className="inline-flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white group"
-          >
-            <span>VIEW ALL BEST SELLERS</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {bestSellers.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onQuickView={(p) => setSelectedQuickViewProduct(p)}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* 5. ALL PRODUCTS SHOWCASE (UNIFIED JOMRAYZ COLLECTION) */}
+      {/* 4. ALL PRODUCTS SHOWCASE (UNIFIED JOMRAYZ COLLECTION) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-xs font-bold uppercase tracking-widest text-neutral-500">
@@ -229,108 +198,9 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
             />
           ))}
         </div>
-
-        <div className="text-center mt-12">
-          <Link
-            href="/shop"
-            className="inline-flex items-center gap-2 px-10 py-4 rounded-xl bg-neutral-900 hover:bg-neutral-850 text-white border border-neutral-700 hover:border-neutral-500 font-extrabold text-sm tracking-wider uppercase transition-all shadow-xl"
-          >
-            <span>SHOP ALL</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
       </section>
 
-      {/* 6. ABOUT JOMRAYZ SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center bg-neutral-900/40 border border-neutral-800 rounded-3xl p-8 sm:p-12 lg:p-16">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-500">
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              <span>The JOMRAYZ Narrative</span>
-            </div>
-
-            <h2 className="font-stencil text-3xl sm:text-5xl text-white tracking-tight leading-tight">
-              EGYPTIAN RAW STREETWEAR FOR THE NEW ERA
-            </h2>
-
-            <div className="space-y-4 text-xs sm:text-sm text-neutral-300 leading-relaxed font-light">
-              <p>
-                Born in Cairo, <strong>JOMRAYZ</strong> was founded with a singular conviction: Egyptian youth deserve streetwear of uncompromising global luxury quality, crafted directly on our own soil.
-              </p>
-              <p>
-                We reject standard fast-fashion templates. Our silhouettes are architectural, boxy, and unisex—designed as <strong>one unified collection</strong> for the 13–25 generation who define their own aesthetic boundaries.
-              </p>
-              <p>
-                Every piece is spun from heavyweight Egyptian combed cotton (420–460 GSM), double-stitched for enduring drape, and shipped exclusively via <strong>Cash On Delivery</strong> to your doorstep anywhere in Egypt.
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider underline underline-offset-8 hover:text-red-400 transition-colors"
-              >
-                <span>Read Full Brand Story</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-neutral-950 border border-neutral-800">
-            <img
-              src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1000&q=80"
-              alt="JOMRAYZ Brand Culture"
-              className="w-full h-full object-cover filter contrast-110"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
-              <div>
-                <p className="font-stencil text-xl text-white">CAIRO • 2026</p>
-                <p className="text-xs text-neutral-400">Crafted without boundaries</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. TIKTOK COMMUNITY SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden bg-neutral-950 border border-neutral-800 p-8 sm:p-12 text-center">
-          <div className="max-w-2xl mx-auto space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center justify-center mx-auto text-white shadow-xl">
-              <svg className="w-8 h-8 fill-current" viewBox="0 0 24 24">
-                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z" />
-              </svg>
-            </div>
-
-            <p className="text-xs font-bold text-red-500 uppercase tracking-widest">
-              Follow JOMRAYZ
-            </p>
-
-            <h2 className="font-stencil text-4xl sm:text-5xl text-white tracking-tight">
-              @jomrayz_star4
-            </h2>
-
-            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-lg mx-auto">
-              Join thousands of streetwear enthusiasts across Egypt. Watch styling guides, behind-the-scenes cutting in Cairo mills, and drop announcements first.
-            </p>
-
-            <div className="pt-2">
-              <Link
-                href="https://www.tiktok.com/@jomrayz_star4"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-sm tracking-wider uppercase transition-all shadow-xl"
-              >
-                <span>OPEN OFFICIAL TIKTOK</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. NEWSLETTER SECTION */}
+      {/* 5. NEWSLETTER SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-neutral-900/60 border border-neutral-800 p-8 sm:p-12 text-center max-w-3xl mx-auto">
           <span className="text-xs font-bold uppercase tracking-widest text-neutral-500">
@@ -366,6 +236,178 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
               </button>
             </form>
           )}
+        </div>
+      </section>
+
+      {/* 6. ABOUT SECTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-neutral-900/40 border border-neutral-800 p-6 sm:p-10 lg:p-12 space-y-8">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="text-xs font-bold uppercase tracking-widest text-red-500">
+              About JOMRAYZ
+            </span>
+            <h2 className="font-stencil text-3xl sm:text-5xl text-white tracking-tight">
+              DEFINE YOUR STYLE
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+              Modern Egyptian youth fashion crafted without compromise. One unified collection for the 13–25 generation, built on heavyweight Egyptian cotton and delivered Cash On Delivery across Egypt.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+            <div className="p-5 rounded-2xl bg-neutral-950/70 border border-neutral-800 space-y-2">
+              <Truck className="w-5 h-5 text-red-500" />
+              <h3 className="font-bold text-white text-sm">Cash On Delivery Only</h3>
+              <p className="text-xs text-neutral-400">
+                Pay cash upon arrival at your doorstep across all 27 Egyptian governorates.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-neutral-950/70 border border-neutral-800 space-y-2">
+              <Flame className="w-5 h-5 text-amber-500" />
+              <h3 className="font-bold text-white text-sm">One Unified Collection</h3>
+              <p className="text-xs text-neutral-400">
+                Architectural unisex cuts designed as a single complete streetwear identity.
+              </p>
+            </div>
+            <div className="p-5 rounded-2xl bg-neutral-950/70 border border-neutral-800 space-y-2">
+              <ShieldCheck className="w-5 h-5 text-emerald-500" />
+              <h3 className="font-bold text-white text-sm">14-Day Easy Exchange</h3>
+              <p className="text-xs text-neutral-400">
+                Hassle-free doorstep size and style exchanges anywhere in Egypt.
+              </p>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider underline underline-offset-8 hover:text-red-400 transition-colors"
+            >
+              <span>Learn More About Us</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. CONTACT SECTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-xl mx-auto mb-8 space-y-2">
+          <span className="text-xs font-bold uppercase tracking-widest text-red-500">
+            Cairo Atelier & Support
+          </span>
+          <h2 className="font-stencil text-3xl sm:text-5xl text-white tracking-tight">
+            GET IN TOUCH
+          </h2>
+          <p className="text-xs sm:text-sm text-neutral-400">
+            Need sizing advice, exchange support, or order tracking assistance? Reach out to our team.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+          <div className="lg:col-span-5 p-6 rounded-3xl bg-neutral-900/40 border border-neutral-800 space-y-5">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+              Contact Channels
+            </h3>
+            <div className="space-y-4 text-xs text-neutral-300">
+              <div className="flex items-start gap-3">
+                <div className="p-2.5 rounded-xl bg-neutral-800 text-red-400 flex-shrink-0">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="font-bold text-white">Direct & WhatsApp Support</p>
+                  <p className="font-mono text-neutral-400 mt-0.5">+20 10 0000 0001</p>
+                  <p className="text-[10px] text-neutral-500">Daily: 11:00 AM – 11:00 PM CLT</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="p-2.5 rounded-xl bg-neutral-800 text-blue-400 flex-shrink-0">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="font-bold text-white">Email Inquiries</p>
+                  <p className="font-mono text-neutral-400 mt-0.5">contact@jomrayz.com</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="p-2.5 rounded-xl bg-neutral-800 text-emerald-400 flex-shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="font-bold text-white">Fulfillment Hub</p>
+                  <p className="text-neutral-400 mt-0.5">Cairo, Egypt</p>
+                  <p className="text-[10px] text-neutral-500">Shipping nationwide via Cash on Delivery</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-neutral-900/40 border border-neutral-800 space-y-4">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+              Send Us A Message
+            </h3>
+
+            {contactSubmitted ? (
+              <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 mx-auto" />
+                <p className="text-sm">Thank you for reaching out!</p>
+                <p className="text-neutral-400 font-normal">
+                  Our support team will contact you on WhatsApp or call you shortly.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleContactSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[11px] font-bold text-neutral-300 block mb-1">Your Name</label>
+                    <input
+                      type="text"
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      required
+                      placeholder="e.g. Mostafa Mahmoud"
+                      className="w-full bg-neutral-950 border border-neutral-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-red-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-neutral-300 block mb-1">
+                      Egyptian Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={contactPhone}
+                      onChange={(e) => setContactPhone(e.target.value)}
+                      required
+                      placeholder="01012345678"
+                      className="w-full bg-neutral-950 border border-neutral-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-red-500 font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-neutral-300 block mb-1">Message</label>
+                  <textarea
+                    rows={3}
+                    value={contactMessage}
+                    onChange={(e) => setContactMessage(e.target.value)}
+                    required
+                    placeholder="How can we help with your order, drop inquiry, or exchange?"
+                    className="w-full bg-neutral-950 border border-neutral-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-red-500"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3.5 bg-white hover:bg-neutral-200 text-black font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-xl flex items-center justify-center gap-2"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Send Message</span>
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 

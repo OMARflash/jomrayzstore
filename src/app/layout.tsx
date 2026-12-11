@@ -20,7 +20,6 @@ export const metadata: Metadata = {
     'oversized hoodies egypt',
     'oversized tees egypt',
     'cash on delivery clothing egypt',
-    '@jomrayz_star4',
   ],
   authors: [{ name: 'JOMRAYZ' }],
   metadataBase: new URL('https://jomrayz.com'),

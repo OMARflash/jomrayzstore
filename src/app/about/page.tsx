@@ -18,18 +18,6 @@ export default function AboutPage() {
         </p>
       </div>
 
-      {/* Editorial Visual */}
-      <div className="relative aspect-[21/9] rounded-3xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-2xl">
-        <img
-          src="https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=1600&q=80"
-          alt="JOMRAYZ Studio"
-          className="w-full h-full object-cover filter contrast-125"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-8">
-          <p className="font-stencil text-xl text-white tracking-wide">CAIRO • EGYPT</p>
-        </div>
-      </div>
-
       {/* Narrative Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 text-neutral-300 leading-relaxed text-sm">
         <div className="space-y-4">
@@ -81,27 +69,6 @@ export default function AboutPage() {
           <p className="text-xs text-neutral-400">
             Doorstep size and style exchanges across Cairo, Giza, Alexandria, and nationwide.
           </p>
-        </div>
-      </div>
-
-      {/* Community CTA */}
-      <div className="p-8 sm:p-12 rounded-3xl bg-neutral-900/60 border border-neutral-800 text-center space-y-4">
-        <h3 className="font-stencil text-2xl sm:text-3xl text-white">
-          JOIN OUR TIKTOK COMMUNITY
-        </h3>
-        <p className="text-xs sm:text-sm text-neutral-400 max-w-md mx-auto">
-          Follow <strong>@jomrayz_star4</strong> for live drop showcases, behind-the-scenes cutting, and community style battles.
-        </p>
-        <div className="pt-2">
-          <Link
-            href="https://www.tiktok.com/@jomrayz_star4"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-black font-extrabold text-xs uppercase tracking-wider rounded-xl hover:bg-neutral-200 transition-colors"
-          >
-            <span>Follow @jomrayz_star4</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
       </div>
     </div>

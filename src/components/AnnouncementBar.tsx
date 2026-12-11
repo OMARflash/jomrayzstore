@@ -22,16 +22,6 @@ export default function AnnouncementBar() {
         </div>
 
         <div className="hidden lg:flex items-center gap-4 text-[11px] text-neutral-400">
-          <Link
-            href="https://www.tiktok.com/@jomrayz_star4"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors flex items-center gap-1 font-semibold text-neutral-300"
-          >
-            <span>TikTok:</span>
-            <span className="text-red-400 underline decoration-red-500/50">@jomrayz_star4</span>
-          </Link>
-          <span className="text-white/20">•</span>
           <Link href="/track-order" className="hover:text-white transition-colors">
             Track Order
           </Link>

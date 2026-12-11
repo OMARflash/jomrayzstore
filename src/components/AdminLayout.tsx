@@ -14,6 +14,7 @@ import {
   Star,
   Truck,
   BarChart3,
+  FolderKanban,
   ExternalLink,
   LogOut,
   Menu,
@@ -49,6 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const menuItems = [
     { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+    { label: 'Catalogs', href: '/admin/catalogs', icon: FolderKanban },
     { label: 'Products', href: '/admin/products', icon: Shirt },
     { label: 'Catalogs', href: '/admin/catalogs', icon: Tags },
     { label: 'Inventory', href: '/admin/inventory', icon: Boxes },

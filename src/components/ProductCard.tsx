@@ -95,11 +95,6 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
               New Drop
             </span>
           )}
-          {product.isBestSeller && (
-            <span className="bg-red-600 text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow-lg">
-              Best Seller
-            </span>
-          )}
           {hasDiscount && (
             <span className="bg-neutral-800 text-red-400 border border-red-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg">
               -{discountPercent}%

@@ -28,9 +28,7 @@ export default function Navbar() {
 
   const navLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Shop', href: '/shop' },
     { label: 'New Drops', href: '/shop?filter=new' },
-    { label: 'Best Sellers', href: '/shop?filter=bestseller' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
   ];

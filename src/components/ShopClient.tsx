@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Filter,
@@ -36,11 +36,14 @@ export default function ShopClient({ initialProducts, categories }: ShopClientPr
   const [minPrice, setMinPrice] = useState<number>(1000);
   const [maxPrice, setMaxPrice] = useState<number>(1500);
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [sortBy, setSortBy] = useState<string>(
-    featureFilter === 'bestseller' ? 'bestselling' : 'newest'
-  );
+  const [sortBy, setSortBy] = useState<string>('newest');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+
+  useEffect(() => {
+    setSearch(searchParams.get('search') || '');
+    setSelectedCategory(searchParams.get('category') || 'all');
+  }, [searchParams]);
 
   // Extract all distinct colors and sizes from products
   const { allSizes, allColors } = useMemo(() => {
@@ -64,7 +67,6 @@ export default function ShopClient({ initialProducts, categories }: ShopClientPr
   const filteredProducts = useMemo(() => {
     return initialProducts.filter((product) => {
       if (featureFilter === 'new' && !product.isNewDrop) return false;
-      if (featureFilter === 'bestseller' && !product.isBestSeller) return false;
 
       // 1. Search query
       if (search.trim()) {
@@ -110,9 +112,6 @@ export default function ShopClient({ initialProducts, categories }: ShopClientPr
       }
       if (sortBy === 'price-high') {
         return b.price - a.price;
-      }
-      if (sortBy === 'bestselling') {
-        return (b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0);
       }
       // default: newest
       return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
@@ -162,7 +161,7 @@ export default function ShopClient({ initialProducts, categories }: ShopClientPr
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
           <div>
             <h1 className="font-stencil text-3xl sm:text-5xl text-white tracking-tight">
-              THE JOMRAYZ SHOP
+              {featureFilter === 'new' ? 'NEW DROPS' : 'JOMRAYZ COLLECTION'}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               One unified aesthetic. Heavyweight Egyptian cotton engineered for ages 13–25.
@@ -369,7 +368,6 @@ export default function ShopClient({ initialProducts, categories }: ShopClientPr
                 <option value="newest">Newest Drops</option>
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
-                <option value="bestselling">Best Sellers</option>
               </select>
             </div>
           </div>

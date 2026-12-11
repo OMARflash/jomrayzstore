@@ -62,23 +62,6 @@ export default function ContactPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-neutral-800 text-pink-400 flex-shrink-0">
-                  <MessageSquare className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="font-bold text-white">Official TikTok</p>
-                  <Link
-                    href="https://www.tiktok.com/@jomrayz_star4"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-red-400 hover:underline font-semibold"
-                  >
-                    @jomrayz_star4
-                  </Link>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
                 <div className="p-2.5 rounded-xl bg-neutral-800 text-emerald-400 flex-shrink-0">
                   <MapPin className="w-4 h-4" />
                 </div>

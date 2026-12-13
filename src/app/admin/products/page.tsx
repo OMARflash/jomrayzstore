@@ -34,7 +34,9 @@ export default function AdminProductsPage() {
   const [isNewDrop, setIsNewDrop] = useState(true);
   const [isBestSeller, setIsBestSeller] = useState(false);
   const [isPublished, setIsPublished] = useState(true);
-  const [imageUrl, setImageUrl] = useState('');
+  const [imagesList, setImagesList] = useState<Array<{ url: string; colorName: string }>>([
+    { url: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1000&q=80', colorName: '' },
+  ]);
   const [categoryId, setCategoryId] = useState('');
   const [variantsList, setVariantsList] = useState<Array<{ size: string; colorName: string; colorHex: string; stock: number }>>([
     { size: 'S', colorName: 'Onyx Black', colorHex: '#111111', stock: 10 },
@@ -80,7 +82,9 @@ export default function AdminProductsPage() {
     setIsNewDrop(true);
     setIsBestSeller(false);
     setIsPublished(true);
-    setImageUrl('https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1000&q=80');
+    setImagesList([
+      { url: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=1000&q=80', colorName: '' },
+    ]);
     setCategoryId('');
     setVariantsList([
       { size: 'S', colorName: 'Onyx Black', colorHex: '#111111', stock: 10 },
@@ -112,7 +116,11 @@ export default function AdminProductsPage() {
     setIsNewDrop(p.isNewDrop);
     setIsBestSeller(p.isBestSeller);
     setIsPublished(p.isPublished);
-    setImageUrl(p.images?.[0]?.url || '');
+    setImagesList(
+      p.images && p.images.length > 0
+        ? p.images.map((img) => ({ url: img.url, colorName: img.colorName || '' }))
+        : [{ url: '', colorName: '' }]
+    );
     setCategoryId(p.categoryId || p.category?.id || '');
     setVariantsList(
       p.variants.map((v) => ({
@@ -212,7 +220,7 @@ export default function AdminProductsPage() {
       isBestSeller: false,
       isPublished,
       categoryId: categoryId || null,
-      images: imageUrl ? [imageUrl] : [],
+      images: imagesList.filter((img) => img.url.trim()),
       variants: cleanedVariants,
     };
 
@@ -529,20 +537,96 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="text-[11px] font-bold text-neutral-300 block mb-1">
-                  Product Image URL
-                </label>
-                <p className="text-[10px] text-neutral-500 mb-2">
-                  Use a public image URL or a path such as /products/hoodie.jpg after adding the file to public/products.
-                </p>
-                <input
-                  type="text"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://... or /products/hoodie.jpg"
-                  className="w-full bg-neutral-950 border border-neutral-700 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-red-500 font-mono"
-                />
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="text-[11px] font-bold text-neutral-300 block">
+                      Product Images ({imagesList.length})
+                    </label>
+                    <p className="text-[10px] text-neutral-500">
+                      Add multiple images and link each image to a color so the store switches photos when a color is selected.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setImagesList([...imagesList, { url: '', colorName: '' }])}
+                    className="text-[11px] font-bold text-red-400 hover:text-red-300 flex items-center gap-1 shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Image</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {imagesList.map((img, idx) => {
+                    const distinctColors = Array.from(
+                      new Set(variantsList.map((v) => v.colorName.trim()).filter(Boolean))
+                    );
+                    return (
+                      <div
+                        key={idx}
+                        className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                      >
+                        <div className="sm:col-span-7 flex items-center gap-2">
+                          {img.url.trim() ? (
+                            <img
+                              src={img.url}
+                              alt=""
+                              className="w-9 h-10 rounded-lg object-cover bg-neutral-900 border border-neutral-800 flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="w-9 h-10 rounded-lg bg-neutral-900 border border-neutral-800 flex-shrink-0" />
+                          )}
+                          <input
+                            type="text"
+                            value={img.url}
+                            onChange={(e) => {
+                              const updated = [...imagesList];
+                              updated[idx] = { ...updated[idx], url: e.target.value };
+                              setImagesList(updated);
+                            }}
+                            placeholder="https://... or /products/hoodie.jpg"
+                            className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-red-500 font-mono"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-4">
+                          <select
+                            value={img.colorName}
+                            onChange={(e) => {
+                              const updated = [...imagesList];
+                              updated[idx] = { ...updated[idx], colorName: e.target.value };
+                              setImagesList(updated);
+                            }}
+                            className="w-full bg-neutral-900 border border-neutral-700 text-white rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-red-500"
+                          >
+                            <option value="">All Colors / Default</option>
+                            {distinctColors.map((col) => (
+                              <option key={col} value={col}>
+                                Color: {col}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="sm:col-span-1 flex justify-end">
+                          {imagesList.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setImagesList(imagesList.filter((_, i) => i !== idx))
+                              }
+                              className="p-1.5 text-neutral-500 hover:text-red-400"
+                              title="Remove image"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>

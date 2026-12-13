@@ -282,6 +282,12 @@ export default function ProductDetailClient({
                         const firstInStock = colorVariants.find((v) => v.stock > 0) || colorVariants[0];
                         setSelectedSize(firstInStock.size);
                       }
+                      const colorImageIdx = (product.images || []).findIndex(
+                        (img) => img.colorName?.toLowerCase() === col.name.toLowerCase()
+                      );
+                      if (colorImageIdx !== -1) {
+                        setActiveImageIndex(colorImageIdx);
+                      }
                     }}
                     className={`w-9 h-9 rounded-full border-2 transition-transform ${
                       selectedColor === col.name

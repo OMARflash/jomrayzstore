@@ -35,9 +35,13 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
   const totalStock = (product.variants || []).reduce((acc, v) => acc + v.stock, 0);
   const isOutOfStock = totalStock <= 0;
 
-  // Primary and secondary images
-  const primaryImage = product.images?.[0]?.url || 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80';
-  const secondaryImage = product.images?.[1]?.url || primaryImage;
+  // Primary and secondary images (switch if selected color has a linked image)
+  const fallbackImage = product.images?.[0]?.url || 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80';
+  const activeColorName = uniqueColors[selectedColorIndex]?.name;
+  const colorMatchedImage = activeColorName
+    ? product.images?.find((img) => img.colorName?.toLowerCase() === activeColorName.toLowerCase())?.url
+    : undefined;
+  const primaryImage = colorMatchedImage || fallbackImage;
 
   // Discount calculation
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
@@ -197,11 +201,14 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
           {uniqueColors.length > 0 && (
             <div className="flex items-center gap-1.5 mb-2">
               {uniqueColors.map((col, idx) => (
-                <span
+                <button
                   key={col.name}
+                  type="button"
+                  onClick={() => setSelectedColorIndex(idx)}
                   title={col.name}
-                  className={`w-3 h-3 rounded-full border ${
-                    selectedColorIndex === idx ? 'border-white scale-110' : 'border-neutral-700'
+                  aria-label={`Select color ${col.name}`}
+                  className={`w-3.5 h-3.5 rounded-full border transition-transform ${
+                    selectedColorIndex === idx ? 'border-white scale-110 ring-1 ring-red-500/50' : 'border-neutral-700 opacity-80 hover:opacity-100'
                   }`}
                   style={{ backgroundColor: col.hex }}
                 />

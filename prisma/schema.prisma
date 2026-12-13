@@ -82,6 +82,7 @@ model ProductImage {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   url       String
   alt       String?
+  colorName String?  // Optional link to a specific color variant
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
 }

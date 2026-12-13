@@ -164,11 +164,14 @@ export async function POST(req: NextRequest) {
         isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
         categoryId: categoryId || null,
         images: {
-          create: (images || []).map((img: any, idx: number) => ({
-            url: typeof img === 'string' ? img : img.url,
-            alt: typeof img === 'string' ? name : (img.alt || name),
-            sortOrder: idx,
-          })),
+          create: (images || [])
+            .filter((img: any) => (typeof img === 'string' ? img.trim() : img?.url?.trim()))
+            .map((img: any, idx: number) => ({
+              url: typeof img === 'string' ? img.trim() : img.url.trim(),
+              alt: typeof img === 'string' ? name : (img.alt || name),
+              colorName: typeof img === 'string' ? null : (img.colorName?.trim() || null),
+              sortOrder: idx,
+            })),
         },
         variants: {
           create: normalizedVariants,

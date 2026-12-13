@@ -87,13 +87,17 @@ export async function PUT(
     // If images supplied, replace
     if (images && Array.isArray(images)) {
       await prisma.productImage.deleteMany({ where: { productId: id } });
-      for (let i = 0; i < images.length; i++) {
-        const img = images[i];
+      const validImages = images.filter((img: any) =>
+        typeof img === 'string' ? img.trim() : img?.url?.trim()
+      );
+      for (let i = 0; i < validImages.length; i++) {
+        const img = validImages[i];
         await prisma.productImage.create({
           data: {
             productId: id,
-            url: typeof img === 'string' ? img : img.url,
+            url: typeof img === 'string' ? img.trim() : img.url.trim(),
             alt: typeof img === 'string' ? name : (img.alt || name),
+            colorName: typeof img === 'string' ? null : (img.colorName?.trim() || null),
             sortOrder: i,
           },
         });

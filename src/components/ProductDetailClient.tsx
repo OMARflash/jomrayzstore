@@ -221,7 +221,28 @@ export default function ProductDetailClient({
               {product.images.map((img, idx) => (
                 <button
                   key={img.id || idx}
-                  onClick={() => setActiveImageIndex(idx)}
+                  onClick={() => {
+                    setActiveImageIndex(idx);
+                    if (img.colorName) {
+                      const matchedColor = uniqueColors.find(
+                        (c) => c.name.toLowerCase() === img.colorName!.toLowerCase()
+                      );
+                      if (matchedColor) {
+                        setSelectedColor(matchedColor.name);
+                        const colorVariants = (product.variants || []).filter(
+                          (v) => v.colorName === matchedColor.name
+                        );
+                        const currentStillAvailable = colorVariants.some(
+                          (v) => v.size === selectedSize && v.stock > 0
+                        );
+                        if (!currentStillAvailable && colorVariants.length > 0) {
+                          const firstInStock =
+                            colorVariants.find((v) => v.stock > 0) || colorVariants[0];
+                          setSelectedSize(firstInStock.size);
+                        }
+                      }
+                    }
+                  }}
                   className={`w-20 h-24 rounded-2xl overflow-hidden border-2 flex-shrink-0 transition-all ${
                     activeImageIndex === idx
                       ? 'border-red-500 scale-105'

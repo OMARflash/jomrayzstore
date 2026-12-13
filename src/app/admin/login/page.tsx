@@ -85,14 +85,27 @@ export default function AdminLoginPage() {
 
           <button
             type="button"
-            onClick={() => {
-              setEmail('admin@jomrayz.com');
-              setPassword('admin123456');
+            disabled={loading}
+            onClick={async () => {
               setError(null);
+              setLoading(true);
+              try {
+                const res = await fetch('/api/auth/demo-admin', { method: 'POST' });
+                const data = await res.json();
+                if (res.ok) {
+                  window.location.href = '/admin';
+                } else {
+                  setError(data.message || 'Demo admin login failed');
+                  setLoading(false);
+                }
+              } catch {
+                setError('Network error during demo login');
+                setLoading(false);
+              }
             }}
             className="w-full py-2.5 bg-neutral-800/80 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 hover:text-white font-bold text-xs rounded-xl transition-colors"
           >
-            Fill Demo Admin Credentials
+            Demo Admin Access (One-Click Login)
           </button>
         </form>
 

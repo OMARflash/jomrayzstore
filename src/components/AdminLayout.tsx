@@ -188,6 +188,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <span>Sign Out</span>
                 </span>
               </button>
+
+              <p className="text-[10px] text-neutral-500 text-center pt-1">
+                Developed by <span className="text-neutral-300 font-semibold">Omar Wael</span>
+              </p>
             </div>
           </div>
         </div>
@@ -255,6 +259,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span>Sign Out</span>
             </span>
           </button>
+
+          <p className="text-[10px] text-neutral-500 text-center pt-2">
+            Developed by <span className="text-neutral-300 font-semibold">Omar Wael</span>
+          </p>
         </div>
       </aside>
 

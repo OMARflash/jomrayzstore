@@ -71,6 +71,10 @@ export default function AboutPage() {
           </p>
         </div>
       </div>
+
+      <div className="pt-4 border-t border-neutral-900 text-center text-xs text-neutral-500">
+        Crafted &amp; Developed by <span className="text-white font-semibold">Omar Wael</span>
+      </div>
     </div>
   );
 }

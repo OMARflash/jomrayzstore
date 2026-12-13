@@ -109,6 +109,9 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
+        <p className="text-center text-[11px] text-neutral-500 pt-2 border-t border-neutral-800/80">
+          Built by <span className="text-neutral-300 font-semibold">Omar Wael</span>
+        </p>
       </div>
     </div>
   );

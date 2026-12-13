@@ -40,6 +40,11 @@ export default function Footer() {
           </div>
         </div>
       </div>
+
+      {/* Developer Credit */}
+      <div className="border-t border-neutral-900 py-4 px-4 text-center text-xs text-neutral-500">
+        Designed &amp; Developed by <span className="text-white font-semibold">Omar Wael</span>
+      </div>
     </footer>
   );
 }

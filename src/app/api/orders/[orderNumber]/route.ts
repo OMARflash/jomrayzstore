@@ -94,3 +94,32 @@ export async function PUT(
     return NextResponse.json({ message: 'Failed to update order status' }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { orderNumber: string } }
+) {
+  try {
+    const admin = await requireAdmin(req);
+    if (!admin) {
+      return NextResponse.json({ message: 'Unauthorized. Admin access required.' }, { status: 403 });
+    }
+
+    const { orderNumber } = params;
+    await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({ where: { orderNumber } });
+      if (!order) {
+        throw new Error('NOT_FOUND');
+      }
+      await tx.orderItem.deleteMany({ where: { orderId: order.id } });
+      await tx.order.delete({ where: { id: order.id } });
+    });
+
+    return NextResponse.json({ success: true, message: 'Order deleted' });
+  } catch (error: any) {
+    if (error.message === 'NOT_FOUND') {
+      return NextResponse.json({ message: 'Order not found' }, { status: 404 });
+    }
+    return NextResponse.json({ message: 'Failed to delete order' }, { status: 500 });
+  }
+}

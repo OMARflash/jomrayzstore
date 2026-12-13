@@ -13,6 +13,7 @@ import {
   Phone,
   MapPin,
   X,
+  Trash2,
 } from 'lucide-react';
 import { Order } from '@/lib/types';
 import { formatEGP } from '@/lib/utils';
@@ -52,6 +53,21 @@ export default function AdminOrdersPage() {
         setOrders(orders.map((o) => (o.orderNumber === orderNumber ? { ...o, status: status as any } : o)));
         if (activeOrderModal && activeOrderModal.orderNumber === orderNumber) {
           setActiveOrderModal({ ...activeOrderModal, status: status as any });
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleDeleteOrder = async (orderNumber: string) => {
+    if (!confirm(`Delete order ${orderNumber}?`)) return;
+    try {
+      const res = await fetch(`/api/orders/${orderNumber}`, { method: 'DELETE' });
+      if (res.ok) {
+        setOrders(orders.filter((o) => o.orderNumber !== orderNumber));
+        if (activeOrderModal?.orderNumber === orderNumber) {
+          setActiveOrderModal(null);
         }
       }
     } catch (e) {
@@ -201,6 +217,13 @@ export default function AdminOrdersPage() {
                     <Eye className="w-3.5 h-3.5" />
                     <span>Details</span>
                   </button>
+                  <button
+                    onClick={() => handleDeleteOrder(ord.orderNumber)}
+                    className="p-1.5 bg-neutral-800 hover:bg-red-950/60 text-neutral-400 hover:text-red-400 rounded-lg"
+                    title="Delete Order"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             ))
@@ -270,13 +293,22 @@ export default function AdminOrdersPage() {
                     </select>
                   </td>
                   <td className="py-3 px-3 text-right">
-                    <button
-                      onClick={() => setActiveOrderModal(ord)}
-                      className="p-1.5 text-neutral-400 hover:text-white bg-neutral-800 rounded-lg transition-colors"
-                      title="View Details"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        onClick={() => setActiveOrderModal(ord)}
+                        className="p-1.5 text-neutral-400 hover:text-white bg-neutral-800 rounded-lg transition-colors"
+                        title="View Details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteOrder(ord.orderNumber)}
+                        className="p-1.5 text-neutral-400 hover:text-red-400 bg-neutral-800 rounded-lg transition-colors"
+                        title="Delete Order"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

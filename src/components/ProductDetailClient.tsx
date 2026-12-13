@@ -274,7 +274,15 @@ export default function ProductDetailClient({
                 {uniqueColors.map((col) => (
                   <button
                     key={col.name}
-                    onClick={() => setSelectedColor(col.name)}
+                    onClick={() => {
+                      setSelectedColor(col.name);
+                      const colorVariants = (product.variants || []).filter((v) => v.colorName === col.name);
+                      const currentStillAvailable = colorVariants.some((v) => v.size === selectedSize && v.stock > 0);
+                      if (!currentStillAvailable && colorVariants.length > 0) {
+                        const firstInStock = colorVariants.find((v) => v.stock > 0) || colorVariants[0];
+                        setSelectedSize(firstInStock.size);
+                      }
+                    }}
                     className={`w-9 h-9 rounded-full border-2 transition-transform ${
                       selectedColor === col.name
                         ? 'border-white scale-110 shadow-lg ring-2 ring-red-500/50'
@@ -308,7 +316,17 @@ export default function ProductDetailClient({
 
             {/* Size Buttons */}
             <div className="grid grid-cols-6 gap-2">
-              {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((sz) => {
+              {Array.from(
+                new Set([
+                  'XS',
+                  'S',
+                  'M',
+                  'L',
+                  'XL',
+                  'XXL',
+                  ...(product.variants || []).map((v) => v.size),
+                ])
+              ).map((sz) => {
                 const variantMatch = matchingVariants.find((v) => v.size === sz);
                 const isAvailable = variantMatch && variantMatch.stock > 0;
                 return (

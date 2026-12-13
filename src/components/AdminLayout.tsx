@@ -52,7 +52,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: 'Overview', href: '/admin', icon: LayoutDashboard },
     { label: 'Catalogs', href: '/admin/catalogs', icon: FolderKanban },
     { label: 'Products', href: '/admin/products', icon: Shirt },
-    { label: 'Catalogs', href: '/admin/catalogs', icon: Tags },
     { label: 'Inventory', href: '/admin/inventory', icon: Boxes },
     { label: 'COD Orders', href: '/admin/orders', icon: ShoppingBag },
     { label: 'Customers', href: '/admin/customers', icon: Users },

@@ -80,7 +80,7 @@ export async function PUT(
         isNewDrop: isNewDrop !== undefined ? Boolean(isNewDrop) : undefined,
         isBestSeller: isBestSeller !== undefined ? Boolean(isBestSeller) : undefined,
         isPublished: isPublished !== undefined ? Boolean(isPublished) : undefined,
-        categoryId: categoryId !== undefined ? categoryId : undefined,
+        categoryId: categoryId !== undefined ? (categoryId || null) : undefined,
       },
     });
 
@@ -100,21 +100,84 @@ export async function PUT(
       }
     }
 
-    // If variants supplied, update or recreate
+    // If variants supplied, safely upsert/update existing and clean up removed ones
     if (variants && Array.isArray(variants)) {
-      await prisma.productVariant.deleteMany({ where: { productId: id } });
-      for (const v of variants) {
-        await prisma.productVariant.create({
-          data: {
-            productId: id,
-            size: v.size,
-            colorName: v.colorName,
-            colorHex: v.colorHex || '#000000',
-            stock: parseInt(v.stock) || 0,
-            sku: v.sku || `JOM-${slug.substring(0, 4).toUpperCase()}-${v.colorName.substring(0, 3).toUpperCase()}-${v.size}`,
-          },
+      const normalized = Array.from(
+        new Map(
+          variants
+            .filter((v: any) => v?.size?.trim() && v?.colorName?.trim())
+            .map((v: any) => {
+              const size = v.size.trim().toUpperCase();
+              const colorName = v.colorName.trim();
+              const key = `${size}::${colorName.toLowerCase()}`;
+              return [
+                key,
+                {
+                  size,
+                  colorName,
+                  colorHex: v.colorHex || '#000000',
+                  stock: Math.max(0, parseInt(v.stock) || 0),
+                  sku:
+                    v.sku ||
+                    `JOM-${(slug || updated.slug).replace(/[^a-zA-Z0-9]/g, '').substring(0, 4).toUpperCase()}-${colorName.replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase() || 'CLR'}-${size}`,
+                },
+              ];
+            })
+        ).values()
+      );
+
+      await prisma.$transaction(async (tx) => {
+        const existingVariants = await tx.productVariant.findMany({
+          where: { productId: id },
         });
-      }
+
+        const existingMap = new Map(
+          existingVariants.map((ev) => [`${ev.size.toUpperCase()}::${ev.colorName.toLowerCase()}`, ev])
+        );
+        const keptIds = new Set<string>();
+
+        for (const v of normalized) {
+          const key = `${v.size}::${v.colorName.toLowerCase()}`;
+          const match = existingMap.get(key);
+          if (match) {
+            keptIds.add(match.id);
+            await tx.productVariant.update({
+              where: { id: match.id },
+              data: {
+                size: v.size,
+                colorName: v.colorName,
+                colorHex: v.colorHex,
+                stock: v.stock,
+              },
+            });
+          } else {
+            await tx.productVariant.create({
+              data: {
+                productId: id,
+                size: v.size,
+                colorName: v.colorName,
+                colorHex: v.colorHex,
+                stock: v.stock,
+                sku: v.sku,
+              },
+            });
+          }
+        }
+
+        const removedIds = existingVariants
+          .filter((ev) => !keptIds.has(ev.id))
+          .map((ev) => ev.id);
+
+        if (removedIds.length > 0) {
+          await tx.orderItem.updateMany({
+            where: { variantId: { in: removedIds } },
+            data: { variantId: null },
+          });
+          await tx.productVariant.deleteMany({
+            where: { id: { in: removedIds } },
+          });
+        }
+      });
     }
 
     const completeProduct = await prisma.product.findUnique({

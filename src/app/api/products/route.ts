@@ -129,6 +129,27 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'A product with this slug already exists' }, { status: 400 });
     }
 
+    const variantMap = new Map<
+      string,
+      { size: string; colorName: string; colorHex: string; stock: number; sku: string }
+    >();
+    for (const v of variants || []) {
+      if (!v?.size?.trim() || !v?.colorName?.trim()) continue;
+      const size = v.size.trim().toUpperCase();
+      const colorName = v.colorName.trim();
+      const key = `${size}::${colorName.toLowerCase()}`;
+      variantMap.set(key, {
+        size,
+        colorName,
+        colorHex: v.colorHex || '#000000',
+        stock: Math.max(0, parseInt(v.stock) || 0),
+        sku:
+          v.sku ||
+          `JOM-${slug.replace(/[^a-zA-Z0-9]/g, '').substring(0, 4).toUpperCase()}-${colorName.replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase() || 'CLR'}-${size}`,
+      });
+    }
+    const normalizedVariants = Array.from(variantMap.values());
+
     const newProduct = await prisma.product.create({
       data: {
         name,
@@ -150,13 +171,7 @@ export async function POST(req: NextRequest) {
           })),
         },
         variants: {
-          create: (variants || []).map((v: any) => ({
-            size: v.size,
-            colorName: v.colorName,
-            colorHex: v.colorHex || '#000000',
-            stock: parseInt(v.stock) || 0,
-            sku: v.sku || `JOM-${slug.substring(0, 4).toUpperCase()}-${v.colorName.substring(0, 3).toUpperCase()}-${v.size}`,
-          })),
+          create: normalizedVariants,
         },
       },
       include: {

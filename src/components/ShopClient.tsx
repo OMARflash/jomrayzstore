@@ -163,9 +163,6 @@ export default function ShopClient({ initialProducts, categories }: ShopClientPr
             <h1 className="font-stencil text-3xl sm:text-5xl text-white tracking-tight">
               {featureFilter === 'new' ? 'NEW DROPS' : 'JOMRAYZ COLLECTION'}
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-              One unified aesthetic. Heavyweight Egyptian cotton engineered for ages 13–25.
-            </p>
           </div>
           <span className="text-xs text-neutral-400 font-mono">
             Showing <strong className="text-white">{filteredProducts.length}</strong> items

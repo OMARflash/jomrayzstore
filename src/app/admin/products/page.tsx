@@ -42,6 +42,11 @@ export default function AdminProductsPage() {
     { size: 'L', colorName: 'Onyx Black', colorHex: '#111111', stock: 12 },
     { size: 'XL', colorName: 'Onyx Black', colorHex: '#111111', stock: 8 },
   ]);
+  const [newColorName, setNewColorName] = useState('');
+  const [newColorHex, setNewColorHex] = useState('#111111');
+  const [newColorSizes, setNewColorSizes] = useState<string[]>(['S', 'M', 'L', 'XL']);
+  const [newColorStock, setNewColorStock] = useState('10');
+  const [formError, setFormError] = useState<string | null>(null);
 
   const fetchProducts = async () => {
     try {
@@ -83,6 +88,11 @@ export default function AdminProductsPage() {
       { size: 'L', colorName: 'Onyx Black', colorHex: '#111111', stock: 12 },
       { size: 'XL', colorName: 'Onyx Black', colorHex: '#111111', stock: 8 },
     ]);
+    setNewColorName('');
+    setNewColorHex('#111111');
+    setNewColorSizes(['S', 'M', 'L', 'XL']);
+    setNewColorStock('10');
+    setFormError(null);
   };
 
   const handleOpenAddModal = () => {
@@ -142,8 +152,54 @@ export default function AdminProductsPage() {
     }
   };
 
+  const handleAddColorBatch = () => {
+    const trimmedColor = newColorName.trim();
+    if (!trimmedColor) {
+      setFormError('Please enter a color name before adding.');
+      return;
+    }
+    if (newColorSizes.length === 0) {
+      setFormError('Select at least one size for this color.');
+      return;
+    }
+    setFormError(null);
+    const defaultStock = Math.max(0, parseInt(newColorStock) || 0);
+    const updated = [...variantsList];
+    for (const sz of newColorSizes) {
+      const exists = updated.some(
+        (v) => v.size.toUpperCase() === sz.toUpperCase() && v.colorName.toLowerCase() === trimmedColor.toLowerCase()
+      );
+      if (!exists) {
+        updated.push({
+          size: sz.toUpperCase(),
+          colorName: trimmedColor,
+          colorHex: newColorHex || '#111111',
+          stock: defaultStock,
+        });
+      }
+    }
+    setVariantsList(updated);
+    setNewColorName('');
+  };
+
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+
+    const cleanedVariants = variantsList
+      .map((v) => ({
+        size: v.size.trim().toUpperCase(),
+        colorName: v.colorName.trim(),
+        colorHex: v.colorHex || '#111111',
+        stock: Math.max(0, Number(v.stock) || 0),
+      }))
+      .filter((v) => v.size && v.colorName);
+
+    if (cleanedVariants.length === 0) {
+      setFormError('Please add at least one valid color and size variant.');
+      return;
+    }
+
     const payload = {
       name,
       slug: slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
@@ -153,37 +209,36 @@ export default function AdminProductsPage() {
       price: parseFloat(price),
       originalPrice: originalPrice ? parseFloat(originalPrice) : null,
       isNewDrop,
-      isBestSeller,
+      isBestSeller: false,
       isPublished,
       categoryId: categoryId || null,
       images: imageUrl ? [imageUrl] : [],
-      variants: variantsList,
+      variants: cleanedVariants,
     };
 
     try {
-      if (editingProduct) {
-        const res = await fetch(`/api/products/${editingProduct.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          fetchProducts();
-          setIsModalOpen(false);
-        }
+      const res = editingProduct
+        ? await fetch(`/api/products/${editingProduct.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        : await fetch('/api/products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+      if (res.ok) {
+        fetchProducts();
+        setIsModalOpen(false);
       } else {
-        const res = await fetch('/api/products', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          fetchProducts();
-          setIsModalOpen(false);
-        }
+        const errData = await res.json().catch(() => ({}));
+        setFormError(errData.message || 'Failed to save product.');
       }
-    } catch (e) {
-      console.error(e);
+    } catch (err) {
+      console.error(err);
+      setFormError('Network error while saving product.');
     }
   };
 
@@ -329,11 +384,6 @@ export default function AdminProductsPage() {
                         {p.isNewDrop && (
                           <span className="text-[9px] bg-neutral-800 text-neutral-300 px-1.5 py-0.5 rounded font-bold uppercase">
                             New
-                          </span>
-                        )}
-                        {p.isBestSeller && (
-                          <span className="text-[9px] bg-red-600/30 text-red-400 px-1.5 py-0.5 rounded font-bold uppercase">
-                            Best
                           </span>
                         )}
                       </div>
@@ -551,16 +601,6 @@ export default function AdminProductsPage() {
                 <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={isBestSeller}
-                    onChange={(e) => setIsBestSeller(e.target.checked)}
-                    className="rounded text-red-500"
-                  />
-                  <span>Best Seller</span>
-                </label>
-
-                <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">
-                  <input
-                    type="checkbox"
                     checked={isPublished}
                     onChange={(e) => setIsPublished(e.target.checked)}
                     className="rounded text-red-500"
@@ -569,27 +609,166 @@ export default function AdminProductsPage() {
                 </label>
               </div>
 
-              {/* Variant Stock Matrix */}
-              <div className="pt-2 border-t border-neutral-800 space-y-2">
-                <label className="text-xs font-bold text-white block">
-                  Variant Stock Matrix (S, M, L, XL)
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {formError && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-semibold">
+                  {formError}
+                </div>
+              )}
+
+              {/* Colors & Sizes Stock Manager */}
+              <div className="pt-3 border-t border-neutral-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-white">
+                    Colors & Sizes Stock ({variantsList.length} variants)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVariantsList([
+                        ...variantsList,
+                        { size: 'M', colorName: '', colorHex: '#111111', stock: 10 },
+                      ])
+                    }
+                    className="text-[11px] font-bold text-red-400 hover:text-red-300 flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Single Row</span>
+                  </button>
+                </div>
+
+                {/* Quick Add Color + Multiple Sizes */}
+                <div className="p-3 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-2.5">
+                  <p className="text-[11px] font-bold text-neutral-300">
+                    Quick Add Color with Sizes
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <div className="sm:col-span-5 flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={newColorHex}
+                        onChange={(e) => setNewColorHex(e.target.value)}
+                        className="w-8 h-8 rounded-lg bg-transparent border border-neutral-700 cursor-pointer flex-shrink-0"
+                        title="Pick color"
+                      />
+                      <input
+                        type="text"
+                        value={newColorName}
+                        onChange={(e) => setNewColorName(e.target.value)}
+                        placeholder="Color name (e.g. Sand)"
+                        className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-red-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-4 flex flex-wrap gap-1">
+                      {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((sz) => {
+                        const active = newColorSizes.includes(sz);
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() =>
+                              setNewColorSizes(
+                                active
+                                  ? newColorSizes.filter((s) => s !== sz)
+                                  : [...newColorSizes, sz]
+                              )
+                            }
+                            className={`px-2 py-1 rounded text-[10px] font-bold border transition-colors ${
+                              active
+                                ? 'bg-white text-black border-white'
+                                : 'bg-neutral-900 text-neutral-400 border-neutral-700'
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="sm:col-span-3 flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min="0"
+                        value={newColorStock}
+                        onChange={(e) => setNewColorStock(e.target.value)}
+                        placeholder="Qty"
+                        className="w-14 bg-neutral-900 border border-neutral-700 rounded-lg px-2 py-1.5 text-xs text-white font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddColorBatch}
+                        className="flex-1 py-1.5 px-2.5 bg-neutral-800 hover:bg-neutral-700 text-white rounded-lg text-[11px] font-bold whitespace-nowrap"
+                      >
+                        + Add Color
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Editable Variants List */}
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {variantsList.map((v, i) => (
-                    <div key={i} className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-xs">
-                      <span className="font-bold text-white block truncate">{v.size} ({v.colorName})</span>
-                      <div className="mt-1">
-                        <label className="text-[10px] text-neutral-500 block">Stock</label>
+                    <div
+                      key={i}
+                      className="grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-neutral-950 border border-neutral-800 text-xs"
+                    >
+                      <div className="col-span-5 flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={v.colorHex || '#111111'}
+                          onChange={(e) => {
+                            const updated = [...variantsList];
+                            updated[i] = { ...updated[i], colorHex: e.target.value };
+                            setVariantsList(updated);
+                          }}
+                          className="w-7 h-7 rounded bg-transparent border border-neutral-700 cursor-pointer flex-shrink-0"
+                        />
+                        <input
+                          type="text"
+                          value={v.colorName}
+                          onChange={(e) => {
+                            const updated = [...variantsList];
+                            updated[i] = { ...updated[i], colorName: e.target.value };
+                            setVariantsList(updated);
+                          }}
+                          placeholder="Color"
+                          className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-2 py-1 text-xs text-white"
+                        />
+                      </div>
+                      <div className="col-span-3">
+                        <input
+                          type="text"
+                          value={v.size}
+                          onChange={(e) => {
+                            const updated = [...variantsList];
+                            updated[i] = { ...updated[i], size: e.target.value.toUpperCase() };
+                            setVariantsList(updated);
+                          }}
+                          placeholder="Size"
+                          className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-2 py-1 text-xs text-white font-mono uppercase text-center"
+                        />
+                      </div>
+                      <div className="col-span-3">
                         <input
                           type="number"
+                          min="0"
                           value={v.stock}
                           onChange={(e) => {
                             const updated = [...variantsList];
-                            updated[i].stock = parseInt(e.target.value) || 0;
+                            updated[i] = { ...updated[i], stock: Math.max(0, parseInt(e.target.value) || 0) };
                             setVariantsList(updated);
                           }}
-                          className="w-full bg-neutral-900 border border-neutral-700 rounded px-2 py-1 text-xs text-white"
+                          placeholder="Qty"
+                          className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-2 py-1 text-xs text-white font-mono text-center"
                         />
+                      </div>
+                      <div className="col-span-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setVariantsList(variantsList.filter((_, idx) => idx !== i))}
+                          className="p-1 text-neutral-500 hover:text-red-400"
+                          title="Remove variant"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
                   ))}

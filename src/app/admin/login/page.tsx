@@ -82,6 +82,18 @@ export default function AdminLoginPage() {
           >
             {loading ? <span>Verifying...</span> : <span>SIGN IN TO ADMIN</span>}
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEmail('admin@jomrayz.com');
+              setPassword('admin123456');
+              setError(null);
+            }}
+            className="w-full py-2.5 bg-neutral-800/80 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 hover:text-white font-bold text-xs rounded-xl transition-colors"
+          >
+            Fill Demo Admin Credentials
+          </button>
         </form>
 
       </div>
